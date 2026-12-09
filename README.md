@@ -16,7 +16,7 @@ Node.js 22 이상에서 `npm start`로 실행한 뒤 [시계 열기](http://loca
 
 ## GitHub Pages
 
-저장소의 **Settings → Pages**에서 배포 소스로 **GitHub Actions**를 선택합니다. 워크플로는 기본 브랜치에 반영된 변경을 검사하고 `public` 폴더를 배포합니다. 기본 `github.io` 주소에서는 브라우저가 TimeAPI.io의 HTTPS API로 UTC를 읽습니다. 로컬 실행에서는 Node.js 서버의 NTP 동기화를 사용합니다.
+저장소의 **Settings → Pages**에서 배포 소스로 **GitHub Actions**를 선택합니다. 워크플로는 기본 브랜치에 반영된 변경을 검사하고 `public` 폴더를 배포합니다. 기본 `github.io` 주소에서는 브라우저가 TimeAPI.io의 HTTPS API로 UTC를 읽습니다. API 접속에 실패하면 Pages의 HTTP 응답 시각을 사용하고 초 단위의 추정 시각으로 표시합니다. 로컬 실행에서는 Node.js 서버의 NTP 동기화를 사용합니다.
 
 ## 테스트
 

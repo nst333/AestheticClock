@@ -1,4 +1,4 @@
-import { createFormatters, measureHttpsTime, measureTime, readTime, skyColors, timeParts } from './clock.js';
+import { createFormatters, measureHttpsTime, measurePagesDate, measureTime, readTime, skyColors, timeParts } from './clock.js';
 
 const byId = (id) => document.getElementById(id);
 const clock = byId('clock');
@@ -225,6 +225,21 @@ async function requestTime() {
   }
 }
 
+async function requestPagesDate() {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('clock', crypto.randomUUID());
+  const sentAt = performance.now();
+  try {
+    const response = await fetch(url, {
+      method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(2800),
+    });
+    if (!response.ok) return null;
+    return measurePagesDate(response.headers.get('Date'), sentAt, performance.now());
+  } catch {
+    return null;
+  }
+}
+
 async function collectSamples() {
   let best = await requestTime();
   if (best) {
@@ -233,7 +248,7 @@ async function collectSamples() {
       if (candidate && candidate.delay < best.delay) best = candidate;
     }
   }
-  return best;
+  return best ?? (githubPages ? await requestPagesDate() : null);
 }
 
 function synchronize() {
@@ -242,9 +257,13 @@ function synchronize() {
   started = true;
   sync.setAttribute('aria-busy', 'true');
   pending = collectSamples().then((sample) => {
-    lastAttemptFailed = !sample;
-    if (sample) anchor = sample;
-    retryTimer = setTimeout(synchronize, sample && !sample.estimated ? 120_000 : 8000);
+    lastAttemptFailed = !sample || sample.estimated;
+    // Keep a fresh high-resolution anchor when Pages can only supply whole seconds.
+    const keepAnchor = githubPages && sample?.estimated && !anchor?.estimated &&
+      readTime(anchor, performance.now()) !== null;
+    if (sample && !keepAnchor) anchor = sample;
+    const retryIn = sample && !sample.estimated ? 120_000 : 8000;
+    retryTimer = setTimeout(synchronize, githubPages && sample?.estimated ? 30_000 : retryIn);
   }).finally(() => {
     pending = undefined;
     sync.removeAttribute('aria-busy');

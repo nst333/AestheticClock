@@ -25,6 +25,14 @@ export function measureHttpsTime(sample, sentAt, receivedAt) {
   }, sentAt, receivedAt);
 }
 
+export function measurePagesDate(header, sentAt, receivedAt) {
+  const utcMs = Date.parse(header);
+  return measureTime({
+    // The HTTP Date header has one-second resolution. Use the middle of that second.
+    receiveMs: utcMs + 500, transmitMs: utcMs + 500, source: 'GitHub Pages', ageMs: 0, estimated: true,
+  }, sentAt, receivedAt);
+}
+
 export function createFormatters(timeZone) {
   return {
     time: new Intl.DateTimeFormat('en-GB', {

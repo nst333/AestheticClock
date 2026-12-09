@@ -3,7 +3,7 @@ import { createSocket } from 'node:dgram';
 import { once } from 'node:events';
 import test from 'node:test';
 import { createTimeSource, maxAgeMs, parseReply, queryNtp } from '../ntp.js';
-import { createFormatters, measureHttpsTime, measureTime, readTime, skyColors, timeParts } from '../public/clock.js';
+import { createFormatters, measureHttpsTime, measurePagesDate, measureTime, readTime, skyColors, timeParts } from '../public/clock.js';
 import { makeServer } from '../server.js';
 
 const utc = Date.UTC(2026, 11, 9, 3);
@@ -152,4 +152,11 @@ test('the Pages clock reads the HTTPS provider timestamp as UTC', () => {
   assert.equal(readTime(anchor, 140), utc + 153);
   assert.equal(measureHttpsTime({ ...sample, timeZone: 'Asia/Seoul' }, 100, 120), null);
   assert.equal(measureHttpsTime({ ...sample, dateTime: '2026-12-09' }, 100, 120), null);
+});
+
+test('the Pages HTTP Date fallback is marked as estimated and rejects a missing timestamp', () => {
+  const anchor = measurePagesDate('Wed, 09 Dec 2026 03:00:00 GMT', 100, 120);
+  assert.equal(readTime(anchor, 140), utc + 530);
+  assert.equal(anchor.estimated, true);
+  assert.equal(measurePagesDate(null, 100, 120), null);
 });
